@@ -10,7 +10,7 @@ class Config:
     ADMIN_PASSWORD_HASH = os.getenv("ADMIN_PASSWORD_HASH")
 
     # Stockage indépendant du code source
-    STORAGE_ROOT = os.path.join(BASE_DIR, "storage")
+    STORAGE_ROOT = os.getenv("STORAGE_ROOT") or os.path.join(BASE_DIR, "storage")
     DATABASE_PATH = os.path.join(STORAGE_ROOT, "database", "animetrx.db")
     ANIME_MEDIA_ROOT = os.path.join(STORAGE_ROOT, "anime")
     BACKUP_ROOT = os.path.join(STORAGE_ROOT, "backups")
