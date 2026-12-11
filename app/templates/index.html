@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}AnimeTrx — Catalogue & Streaming{% endblock %}
+
+{% block content %}
+{% if featured %}
+<section class="hero" style="background-image: linear-gradient(to right, #09090b 25%, rgba(9,9,11,0.45) 100%){% if featured.banner_path %}, url('{{ url_for('public.serve_media', filename=featured.banner_path) }}'){% endif %};">
+    <div class="hero-content">
+        <span class="badge-red">À L'AFFICHE</span>
+        <h1>{{ featured.title | default('Sans titre') }}</h1>
+        <div class="hero-meta">
+            <span>{{ featured.year | default('') }}</span>
+            <span>•</span>
+            <span>{{ featured.genres | default('') }}</span>
+            <span>•</span>
+            <span class="status-tag">{{ featured.status | default('En cours') }}</span>
+        </div>
+        {% set desc = featured.description | default('') %}
+        <p class="hero-desc">{{ desc[:240] }}{% if desc|length > 240 %}...{% endif %}</p>
+        <div class="hero-buttons">
+            <a href="{{ url_for('public.anime_detail', anime_id=featured.id) }}" class="btn btn-red">▶ Regarder</a>
+            <a href="{{ url_for('public.anime_detail', anime_id=featured.id) }}" class="btn btn-glass">Détails</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<div class="container">
+    <section id="categories" class="section">
+        <div class="genre-bar">
+            <button class="genre-pill active" data-genre="">Tout</button>
+            {% for g in genres or [] %}
+            <button class="genre-pill" data-genre="{{ g }}">{{ g }}</button>
+            {% endfor %}
+        </div>
+
+        <div id="search-results-section" class="hidden">
+            <h2 class="section-title">Résultats de recherche</h2>
+            <div id="search-results-grid" class="anime-grid"></div>
+        </div>
+    </section>
+
+    {% if latest_episodes %}
+    <section id="derniers-episodes" class="section">
+        <h2 class="section-title">Derniers épisodes ajoutés</h2>
+        <div class="episodes-strip">
+            {% for ep in latest_episodes %}
+            <a href="{{ url_for('public.anime_detail', anime_id=ep.anime_id, ep=ep.id) }}" class="ep-card">
+                <div class="ep-thumb">
+                    {% if ep.poster_path %}
+                    <img src="{{ url_for('public.serve_media', filename=ep.poster_path) }}" alt="{{ ep.anime_title | default('') }}">
+                    {% endif %}
+                    <span class="ep-badge">S{{ ep.season_number | default(1) }} • EP {{ ep.episode_number | default(1) }}</span>
+                </div>
+                <div class="ep-info">
+                    <h4>{{ ep.anime_title | default('') }}</h4>
+                    <p>{{ ep.title | default('') }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section id="catalogue" class="section">
+        <h2 class="section-title">Animes populaires</h2>
+        <div class="anime-grid">
+            {% for anime in popular or [] %}
+            <a href="{{ url_for('public.anime_detail', anime_id=anime.id) }}" class="anime-card">
+                <div class="poster-wrap">
+                    {% if anime.poster_path %}
+                    <img src="{{ url_for('public.serve_media', filename=anime.poster_path) }}" alt="{{ anime.title | default('') }}">
+                    {% endif %}
+                    <span class="card-status {{ 'done' if anime.status == 'Terminé' else 'ongoing' }}">{{ anime.status | default('En cours') }}</span>
+                    <span class="card-ep-count">{{ anime.ep_count | default(0) }} ép.</span>
+                </div>
+                <div class="card-body">
+                    <h3>{{ anime.title | default('') }}</h3>
+                    <p class="card-meta">{{ anime.year | default('') }} • {{ anime.genres | default('') }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">Derniers ajouts</h2>
+        <div class="anime-grid">
+            {% for anime in latest_animes or [] %}
+            <a href="{{ url_for('public.anime_detail', anime_id=anime.id) }}" class="anime-card">
+                <div class="poster-wrap">
+                    {% if anime.poster_path %}
+                    <img src="{{ url_for('public.serve_media', filename=anime.poster_path) }}" alt="{{ anime.title | default('') }}">
+                    {% endif %}
+                    <span class="card-status {{ 'done' if anime.status == 'Terminé' else 'ongoing' }}">{{ anime.status | default('En cours') }}</span>
+                    <span class="card-ep-count">{{ anime.ep_count | default(0) }} ép.</span>
+                </div>
+                <div class="card-body">
+                    <h3>{{ anime.title | default('') }}</h3>
+                    <p class="card-meta">{{ anime.year | default('') }} • {{ anime.genres | default('') }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">Classement AnimeTrx</h2>
+        <div class="ranking-list">
+            {% for anime in ranking or [] %}
+            <a href="{{ url_for('public.anime_detail', anime_id=anime.id) }}" class="rank-row">
+                <span class="rank-num">#{{ loop.index }}</span>
+                {% if anime.poster_path %}
+                <img src="{{ url_for('public.serve_media', filename=anime.poster_path) }}" alt="{{ anime.title | default('') }}">
+                {% endif %}
+                <div class="rank-details">
+                    <h4>{{ anime.title | default('') }}</h4>
+                    <p>{{ anime.year | default('') }} • {{ anime.genres | default('') }} • {{ anime.ep_count | default(0) }} épisodes</p>
+                </div>
+                <span class="status-tag">{{ anime.status | default('En cours') }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

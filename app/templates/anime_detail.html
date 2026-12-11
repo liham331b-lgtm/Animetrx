@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ anime.title }} — AnimeTrx{% endblock %}
+{% block content %}
+<div class="container detail-page">
+  {% if current_ep %}
+  <section class="player-section">
+    <div class="video-container" id="trx-player-box">
+      <video id="trx-video" preload="metadata" poster="{{ url_for('public.serve_media', filename=anime.banner_path) if anime.banner_path else '' }}">
+        <source src="{{ url_for('public.serve_media', filename=current_ep.video_path) }}" type="video/mp4">
+      </video>
+      <div class="player-controls">
+        <input type="range" id="seek-bar" value="0" min="0" max="100" step="0.1">
+        <div class="controls-row">
+          <div class="controls-left">
+            <button id="btn-prev">⏮</button>
+            <button id="btn-play">▶</button>
+            <button id="btn-next">⏭</button>
+            <span id="time-display">00:00 / 00:00</span>
+          </div>
+          <div class="controls-right">
+            <input type="range" id="volume-bar" min="0" max="1" step="0.05" value="1">
+            <button id="btn-fullscreen">⛶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="now-playing-bar">
+      <h2>Saison {{ current_ep.season_number }} — Épisode {{ current_ep.episode_number }} : {{ current_ep.title }}</h2>
+      <p class="ep-pub">Publié le {{ current_ep.published_date }}</p>
+    </div>
+  </section>
+  {% else %}
+  <div class="empty-box">Aucun épisode disponible pour cet anime pour le moment. Ajoute-en un dans /trx-control.</div>
+  {% endif %}
+  <section class="section">
+    <h3 class="section-title">Épisodes ({{ episodes|length }})</h3>
+    <div class="episode-selector-grid">
+      {% for ep in episodes %}
+      <a href="{{ url_for('public.anime_detail', anime_id=anime.id, ep=ep.id) }}" class="ep-select-item {{ 'active' if current_ep and ep.id == current_ep.id else '' }}">
+        <div class="ep-num">S{{ ep.season_number }} E{{ ep.episode_number }}</div>
+        <div class="ep-meta-box"><strong>{{ ep.title }}</strong><span>{{ ep.published_date }}</span></div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="anime-info-panel">
+    <div class="detail-specs">
+      <h1>{{ anime.title }}</h1>
+      <div class="specs-tags">
+        <span>Année : <strong>{{ anime.year }}</strong></span>
+        <span>Saisons : <strong>{{ anime.seasons_count }}</strong></span>
+        <span>Épisodes : <strong>{{ episodes|length }}</strong></span>
+        <span class="badge-red">{{ anime.status }}</span>
+      </div>
+      <p class="genres-line"><strong>Genres :</strong> {{ anime.genres }}</p>
+      <p class="full-synopsis">{{ anime.description }}</p>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/player.js') }}"></script>{% endblock %}

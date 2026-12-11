@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ 'Modifier' if anime else 'Ajouter' }} un anime — TRX Control</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-body">
+    <header class="admin-topbar">
+        <div class="brand-logo">TRX<span>CONTROL</span></div>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-glass btn-sm">← Retour au tableau de bord</a>
+    </header>
+
+    <div class="container narrow">
+        <h2>{{ 'Modifier : ' + anime.title if anime else 'Nouvel Anime' }}</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" enctype="multipart/form-data" class="admin-form">
+            <div class="form-group">
+                <label>Nom de l'anime *</label>
+                <input type="text" name="title" value="{{ anime.title if anime else '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Description complète *</label>
+                <textarea name="description" rows="5" required>{{ anime.description if anime else '' }}</textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Année *</label>
+                    <input type="number" name="year" value="{{ anime.year if anime else 2026 }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Date de sortie</label>
+                    <input type="date" name="release_date" value="{{ anime.release_date if anime else '' }}">
+                </div>
+                <div class="form-group">
+                    <label>Nombre de saisons</label>
+                    <input type="number" name="seasons_count" value="{{ anime.seasons_count if anime else 1 }}" min="1">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Genres</label>
+                <div class="checkbox-grid">
+                    {% set selected_genres = anime.genres.split(', ') if anime else [] %}
+                    {% for g in genres_list %}
+                    <label class="chk-pill">
+                        <input type="checkbox" name="genres" value="{{ g }}" {{ 'checked' if g in selected_genres else '' }}>
+                        <span>{{ g }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Statut</label>
+                    <select name="status">
+                        <option value="En cours" {{ 'selected' if anime and anime.status == 'En cours' else '' }}>En cours</option>
+                        <option value="Terminé" {{ 'selected' if anime and anime.status == 'Terminé' else '' }}>Terminé</option>
+                    </select>
+                </div>
+                <div class="form-group checkbox-inline">
+                    <label>
+                        <input type="checkbox" name="is_featured" {{ 'checked' if anime and anime.is_featured else '' }}>
+                        Mettre en avant sur la bannière d'accueil
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Image de couverture (Affiche JPG/PNG/WEBP)</label>
+                    <input type="file" name="poster" accept="image/*">
+                </div>
+                <div class="form-group">
+                    <label>Bannière grand format (JPG/PNG/WEBP)</label>
+                    <input type="file" name="banner" accept="image/*">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-red">Enregistrer l'anime</button>
+        </form>
+    </div>
+</body>
+</html>

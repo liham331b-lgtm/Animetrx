@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.env
+*.db
+storage/database/*.db
+storage/anime/*
+!storage/anime/.gitkeep
+seed_demo.py
+fix_anime1.py
+build_index.py

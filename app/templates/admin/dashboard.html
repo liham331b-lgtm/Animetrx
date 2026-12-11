@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard — TRX Control</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-body">
+    <header class="admin-topbar">
+        <div class="brand-logo">TRX<span>CONTROL</span></div>
+        <div class="admin-nav">
+            <a href="{{ url_for('public.index') }}" target="_blank" class="btn btn-glass btn-sm">Voir le site public</a>
+            <a href="{{ url_for('admin.add_anime') }}" class="btn btn-red btn-sm">+ Ajouter un anime</a>
+            <a href="{{ url_for('admin.logout') }}" class="btn btn-outline btn-sm">Déconnexion</a>
+        </div>
+    </header>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- STATISTIQUES -->
+        <div class="stats-grid">
+            <div class="stat-box">
+                <span>Animes</span>
+                <strong>{{ total_animes }}</strong>
+            </div>
+            <div class="stat-box">
+                <span>Épisodes</span>
+                <strong>{{ total_episodes }}</strong>
+            </div>
+            <div class="stat-box">
+                <span>Fichiers stockés</span>
+                <strong>{{ file_count }}</strong>
+            </div>
+            <div class="stat-box">
+                <span>Espace disque utilisé</span>
+                <strong>{{ storage_mb }} Mo</strong>
+            </div>
+        </div>
+
+        <!-- TABLEAU DE GESTION DES ANIMES -->
+        <h2 class="section-title">Catalogue & Gestion des médias</h2>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Affiche</th>
+                        <th>Titre</th>
+                        <th>Année</th>
+                        <th>Statut</th>
+                        <th>Épisodes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for anime in animes %}
+                    <tr>
+                        <td>
+                            {% if anime.poster_path %}
+                            <img src="{{ url_for('public.serve_media', filename=anime.poster_path) }}" class="table-thumb">
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ anime.title }}</strong><br><small class="muted">{{ anime.folder_slug }}</small></td>
+                        <td>{{ anime.year }}</td>
+                        <td>{{ anime.status }}</td>
+                        <td>{{ anime.ep_count }}</td>
+                        <td class="actions-cell">
+                            <a href="{{ url_for('admin.manage_episodes', anime_id=anime.id) }}" class="btn btn-red btn-sm">Épisodes</a>
+                            <a href="{{ url_for('admin.edit_anime', anime_id=anime.id) }}" class="btn btn-glass btn-sm">Modifier</a>
+                            <form method="POST" action="{{ url_for('admin.delete_anime', anime_id=anime.id) }}" style="display:inline;" onsubmit="return confirm('Confirmer la suppression DÉFINITIVE de cet anime et de toutes ses vidéos ?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

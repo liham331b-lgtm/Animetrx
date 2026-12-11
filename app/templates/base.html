@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AnimeTrx — Streaming Anime HD{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-verified="{{ 'true' if human_verified else 'false' }}">
+
+    <!-- ÉCRAN DE CHARGEMENT + VÉRIFICATION ANTI-ROBOT -->
+    {% if not human_verified %}
+    <div id="gatekeeper-overlay" class="gatekeeper">
+        <div class="gatekeeper-box">
+            <div class="brand-logo large">ANIME<span>TRX</span></div>
+            <div id="loader-phase">
+                <div class="pulse-ring"></div>
+                <p class="gate-sub">Initialisation du flux sécurisé...</p>
+            </div>
+            <div id="captcha-phase" class="hidden">
+                <p class="gate-title">Vérification de sécurité</p>
+                <div class="captcha-widget">
+                    <label class="captcha-check">
+                        <input type="checkbox" id="robot-checkbox">
+                        <span>Je ne suis pas un robot</span>
+                    </label>
+                    <div id="captcha-math-box" class="captcha-math hidden">
+                        <span id="captcha-question"></span> =
+                        <input type="number" id="captcha-input" placeholder="?">
+                        <button type="button" id="captcha-submit" class="btn btn-red btn-sm">Valider</button>
+                    </div>
+                </div>
+                <p id="captcha-error" class="error-text"></p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- NAVIGATION PRINCIPALE -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('public.index') }}" class="brand-logo">ANIME<span>TRX</span></a>
+
+            <nav class="nav-links">
+                <a href="{{ url_for('public.index') }}">Accueil</a>
+                <a href="{{ url_for('public.index') }}#catalogue">Animes</a>
+                <a href="{{ url_for('public.index') }}#derniers-episodes">Derniers épisodes</a>
+                <a href="{{ url_for('public.index') }}#categories">Catégories</a>
+            </nav>
+
+            <div class="nav-actions">
+                <div class="search-wrapper">
+                    <input type="text" id="live-search-input" placeholder="Rechercher un anime, genre, année..." autocomplete="off">
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="alert('Espace membre public bientôt disponible.')">Connexion</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="brand-logo">ANIME<span>TRX</span></div>
+            <p>© 2026 AnimeTrx Streaming Platform. Tous droits réservés.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
