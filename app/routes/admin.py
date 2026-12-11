@@ -39,10 +39,15 @@ def login():
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
 
-        valid_user = current_app.config["ADMIN_USERNAME"]
-        valid_hash = current_app.config["ADMIN_PASSWORD_HASH"]
+        valid_user = os.environ.get("ADMIN_USERNAME") or current_app.config.get("ADMIN_USERNAME", "")
 
-        if username == valid_user and valid_hash and check_password_hash(valid_hash, password):
+        plain_pw = os.environ.get("ADMIN_PASSWORD") or current_app.config.get("ADMIN_PASSWORD", "")
+
+        valid_hash = os.environ.get("ADMIN_PASSWORD_HASH") or current_app.config.get("ADMIN_PASSWORD_HASH", "")
+
+        pw_ok = (password == plain_pw) if plain_pw else (bool(valid_hash) and check_password_hash(valid_hash, password))
+
+        if username == valid_user and pw_ok:
             LOGIN_ATTEMPTS.pop(ip, None)
             session.clear()
             session["is_admin_authenticated"] = True
